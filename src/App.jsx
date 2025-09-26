@@ -15,7 +15,7 @@ function App() {
   const handleAdd = () => {
     const title = prompt('Enter todo:');
     if (title) {
-      dispatch(deleteTodo(title));
+      dispatch(addTodo({ title }));
     }
   };
 
@@ -27,17 +27,32 @@ function App() {
     <div style={{ maxWidth: 400, margin: '2rem auto', fontFamily: 'sans-serif' }}>
       <h2>My Todo App</h2>
       <button onClick={handleAdd}>Add Todo</button>
+
       {status === 'loading' && <p>Loading...</p>}
       {error && <p style={{ color: 'red' }}>{error}</p>}
+
       <ul>
-        <TodoList />
+        <TodoList todos={todos} onDelete={handleDelete} />
       </ul>
     </div>
   );
 }
 
-function TodoList() {
-  return null;
+function TodoList({ todos, onDelete }) {
+  if (!todos || todos.length === 0) return <p>No todos available.</p>;
+
+  return (
+    <>
+      {todos.map((todo) => (
+        <li key={todo.id}>
+          {todo.title}{' '}
+          <button onClick={() => onDelete(todo.id)} style={{ marginLeft: '1rem' }}>
+            Delete
+          </button>
+        </li>
+      ))}
+    </>
+  );
 }
 
 export default App;

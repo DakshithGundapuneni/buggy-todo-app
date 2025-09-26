@@ -1,16 +1,19 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
+// Fetch todos from correct endpoint
 export const fetchTodos = createAsyncThunk('todos/fetchTodos', async () => {
-  const response = axios.get('https://jsonplaceholder.typicode.com/todoz'); // wrong endpoint
+  const response = await axios.get('https://jsonplaceholder.typicode.com/todos?_limit=5'); // fixed endpoint
   return response.data;
 });
 
-export const addTodo = createAsyncThunk('todos/addTodo', async (title) => {
-  const response = await axios.post('https://jsonplaceholder.typicode.com/todos', { title, completed: false });
+// Add new todo
+export const addTodo = createAsyncThunk('todos/addTodo', async (todo) => {
+  const response = await axios.post('https://jsonplaceholder.typicode.com/todos', todo);
   return response.data;
 });
 
+// Delete todo
 export const deleteTodo = createAsyncThunk('todos/deleteTodo', async (id) => {
   await axios.delete(`https://jsonplaceholder.typicode.com/todos/${id}`);
   return id;
@@ -31,6 +34,7 @@ const todosSlice = createSlice({
       })
       .addCase(fetchTodos.fulfilled, (state, action) => {
         state.status = 'succeeded';
+        state.items = action.payload; // store fetched todos
       })
       .addCase(fetchTodos.rejected, (state, action) => {
         state.status = 'failed';
@@ -40,6 +44,7 @@ const todosSlice = createSlice({
         state.items.push(action.payload);
       })
       .addCase(deleteTodo.fulfilled, (state, action) => {
+        state.items = state.items.filter((todo) => todo.id !== action.payload);
       });
   },
 });
